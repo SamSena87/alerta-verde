@@ -16,7 +16,7 @@ from google.genai import types
 DATA_FILE = "noticias.json"
 MAX_NOTICIAS_POR_EXECUCAO = 5   # Evita estourar limite gratuito da API
 MAX_HISTORICO = 40              # Mantém as 40 notícias/roteiros mais recentes
-MODELO_GEMINI = "gemini-2.5-flash"
+MODELO_GEMINI = "gemini-3.5-flash-lite"
 
 # Feeds RSS focados no Palmeiras
 RSS_FEEDS = [
