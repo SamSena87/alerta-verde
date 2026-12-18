@@ -18,12 +18,8 @@ MAX_NOTICIAS_POR_EXECUCAO = 5
 MAX_HISTORICO = 40
 MODELO_GEMINI = "gemini-3.5-flash-lite"
 
-# Feeds RSS focados no Palmeiras
+# Feeds RSS diretos focados no Palmeiras (permitem leitura da matéria completa)
 RSS_FEEDS = [
-    {
-        "nome": "Google News (Palmeiras)",
-        "url": "https://news.google.com/rss/search?q=Palmeiras&hl=pt-BR&gl=BR&ceid=BR:pt-419",
-    },
     {
         "nome": "Nosso Palestra",
         "url": "https://nossopalestra.com.br/feed/",
@@ -31,6 +27,10 @@ RSS_FEEDS = [
     {
         "nome": "Gazeta Esportiva (Palmeiras)",
         "url": "https://www.gazetaesportiva.com/times/palmeiras/feed/",
+    },
+    {
+        "nome": "Verdazzo",
+        "url": "https://www.verdazzo.com.br/feed/",
     },
 ]
 
@@ -84,18 +84,17 @@ def extrair_texto_materia(url: str) -> str:
         for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
             tag.decompose()
 
-        # Tenta buscar dentro de <article> ou <main> primeiro
+        # Busca dentro de <article> ou <main> primeiro
         container = soup.find("article") or soup.find("main") or soup
 
         paragrafos = []
         for p in container.find_all("p"):
             texto = p.get_text(" ", strip=True)
-            # Filtra linhas muito curtas (legendas, botões, créditos)
             if len(texto) >= 45:
                 paragrafos.append(texto)
 
         conteudo = "\n\n".join(paragrafos)
-        return conteudo[:5000]  # Limita para manter foco e economia de tokens
+        return conteudo[:5000]
     except Exception as e:
         print(f"[AVISO] Não foi possível extrair matéria completa de {url}: {e}")
         return ""
@@ -117,12 +116,7 @@ def buscar_rss() -> list:
                 link = (item.findtext("link") or "").strip()
                 resumo = limpar_html(item.findtext("description", ""))
                 pub_date = (item.findtext("pubDate") or "").strip()
-
                 fonte = feed["nome"]
-                if " - " in titulo and "Google News" in feed["nome"]:
-                    partes = titulo.rsplit(" - ", 1)
-                    titulo = partes[0].strip()
-                    fonte = partes[1].strip()
 
                 if not titulo or not link:
                     continue
@@ -152,18 +146,17 @@ def buscar_rss() -> list:
 
 
 def gerar_roteiro_gemini(client: genai.Client, noticia: dict, texto_completo: str) -> dict:
-    base_texto = texto_completo if len(texto_completo) > 200 else noticia["resumo_original"]
-
     prompt = f"""
 Você é um roteirista sênior de YouTube especializado em notícias do Palmeiras para o canal "Linha Verde FC".
 Sua tarefa é transformar a matéria abaixo em um roteiro ORIGINAL, completo e envolvente de **1 minuto e 30 segundos a 2 minutos** de narração.
 O campo "roteiro_completo" DEVE ter **NO MÍNIMO 260 palavras** e no máximo 360 palavras de fala efetiva (sem contar as marcações [B-ROLL: ...] e [ARTE/CARD: ...]). Desenvolva bem o contexto, os detalhes e a análise para o torcedor.
+
 DADOS DA MATÉRIA:
 - Título: {noticia['titulo_original']}
 - Fonte: {noticia['fonte']}
 - Conteúdo da matéria:
 \"\"\"
-{base_texto}
+{texto_completo}
 \"\"\"
 
 REGRAS OBRIGATÓRIAS:
@@ -182,7 +175,7 @@ REGRAS OBRIGATÓRIAS:
   "titulos_sugeridos": ["opção 1", "opção 2", "opção 3"],
   "texto_thumbnail": "TEXTO CURTO E FORTE (2 a 4 palavras)",
   "gancho": "Abertura forte de 0 a 15 segundos + [B-ROLL: ...]",
-  "roteiro_completo": "Roteiro completo de 250 a 340 palavras de locução (dividido em parágrafos curtos), com marcações [B-ROLL: ...] e [ARTE/CARD: ...].",
+  "roteiro_completo": "Roteiro completo de 260 a 360 palavras de locução (dividido em parágrafos curtos), com marcações [B-ROLL: ...] e [ARTE/CARD: ...].",
   "b_roll_lista": ["sugestão de imagem/vídeo 1", "sugestão 2", "sugestão 3", "sugestão 4"],
   "pergunta_comentarios": "Pergunta direta para gerar debate nos comentários.",
   "tempo_estimado": "1 min 45s"
@@ -229,6 +222,10 @@ def main():
         texto_completo = extrair_texto_materia(noticia["link"])
         print(f" -> {len(texto_completo)} caracteres extraídos.")
 
+        if len(texto_completo) < 400:
+            print(" -> Pulando: pouco conteúdo extraído da matéria.")
+            continue
+
         try:
             roteiro = gerar_roteiro_gemini(client, noticia, texto_completo)
 
@@ -261,9 +258,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    texto_completo = extrair_texto_materia(noticia["link"])
-print(f" -> {len(texto_completo)} caracteres extraídos.")
-if len(texto_completo) < 400:
-    print(" -> Pulando: pouco conteúdo extraído da matéria.")
-    continue
-
