@@ -3,10 +3,10 @@ import os
 import re
 import time
 from datetime import datetime, timezone
-from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 
 import requests
+from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
 
@@ -14,8 +14,8 @@ from google.genai import types
 # CONFIGURAÇÕES
 # ==========================================
 DATA_FILE = "noticias.json"
-MAX_NOTICIAS_POR_EXECUCAO = 5   # Evita estourar limite gratuito da API
-MAX_HISTORICO = 40              # Mantém as 40 notícias/roteiros mais recentes
+MAX_NOTICIAS_POR_EXECUCAO = 5
+MAX_HISTORICO = 40
 MODELO_GEMINI = "gemini-3.5-flash-lite"
 
 # Feeds RSS focados no Palmeiras
@@ -38,7 +38,8 @@ HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    )
+    ),
+    "Accept-Language": "pt-BR,pt;q=0.9",
 }
 
 
@@ -72,6 +73,34 @@ def salvar_historico(dados: list) -> None:
         json.dump(dados[:MAX_HISTORICO], f, ensure_ascii=False, indent=2)
 
 
+def extrair_texto_materia(url: str) -> str:
+    """Acessa a URL da matéria e extrai os parágrafos principais do artigo."""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=15, allow_redirects=True)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+
+        # Remove elementos que não são conteúdo da notícia
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
+            tag.decompose()
+
+        # Tenta buscar dentro de <article> ou <main> primeiro
+        container = soup.find("article") or soup.find("main") or soup
+
+        paragrafos = []
+        for p in container.find_all("p"):
+            texto = p.get_text(" ", strip=True)
+            # Filtra linhas muito curtas (legendas, botões, créditos)
+            if len(texto) >= 45:
+                paragrafos.append(texto)
+
+        conteudo = "\n\n".join(paragrafos)
+        return conteudo[:5000]  # Limita para manter foco e economia de tokens
+    except Exception as e:
+        print(f"[AVISO] Não foi possível extrair matéria completa de {url}: {e}")
+        return ""
+
+
 def buscar_rss() -> list:
     itens = []
     vistos_link = set()
@@ -89,7 +118,6 @@ def buscar_rss() -> list:
                 resumo = limpar_html(item.findtext("description", ""))
                 pub_date = (item.findtext("pubDate") or "").strip()
 
-                # Filtra Google News para remover o "- Portal" do título e guardar a fonte real
                 fonte = feed["nome"]
                 if " - " in titulo and "Google News" in feed["nome"]:
                     partes = titulo.rsplit(" - ", 1)
@@ -123,30 +151,41 @@ def buscar_rss() -> list:
     return itens
 
 
-def gerar_roteiro_gemini(client: genai.Client, noticia: dict) -> dict:
-    prompt = f"""
-Você é um roteirista sênior de YouTube especializado em notícias do Palmeiras para o canal "Alerta Verde".
-Sua tarefa é transformar a notícia abaixo em um roteiro ORIGINAL, autêntico e pronto para narração (voz humana ou voz de IA natural), SEM copiar o texto do portal.
+def gerar_roteiro_gemini(client: genai.Client, noticia: dict, texto_completo: str) -> dict:
+    base_texto = texto_completo if len(texto_completo) > 200 else noticia["resumo_original"]
 
-DADOS DA NOTÍCIA:
+    prompt = f"""
+Você é um roteirista sênior de YouTube especializado em notícias do Palmeiras para o canal "Linha Verde FC".
+Sua tarefa é transformar a matéria abaixo em um roteiro ORIGINAL, completo e envolvente de **1 minuto e 30 segundos a 2 minutos** de narração (cerca de **250 a 340 palavras** de fala efetiva, sem contar as marcações de edição).
+
+DADOS DA MATÉRIA:
 - Título: {noticia['titulo_original']}
 - Fonte: {noticia['fonte']}
-- Resumo: {noticia['resumo_original']}
+- Conteúdo da matéria:
+\"\"\"
+{base_texto}
+\"\"\"
 
 REGRAS OBRIGATÓRIAS:
-1. Reescreva 100% com linguagem falada, dinâmica e direta (estilo criador de conteúdo esportivo brasileiro).
-2. Inclua marcações explícitas de B-roll / edição entre colchetes, ex: [B-ROLL: Imagens do treino na Academia de Futebol].
-3. NÃO invente fatos, valores ou declarações que não estejam no resumo. Se o resumo for curto, foque no contexto conhecido e na análise de impacto para o torcedor.
-4. Responda EXCLUSIVAMENTE em JSON válido, seguindo exatamente esta estrutura:
+1. NÃO copie frases da matéria original: reescreva 100% em linguagem falada, dinâmica e com ritmo de vídeo para YouTube.
+2. Aproveite TODOS os detalhes importantes presentes na matéria (nomes, números, contexto, próximos passos) para dar profundidade ao vídeo.
+3. NÃO invente fatos, valores ou declarações que não estejam no texto acima.
+4. Estruture o roteiro em:
+   - Gancho forte (0–15s) que prende a atenção logo de cara.
+   - Desenvolvimento detalhado (explicando o fato e os desdobramentos).
+   - Análise / impacto para o Palmeiras (o que isso significa para o torcedor e para o elenco).
+   - Fechamento com pergunta de engajamento para os comentários.
+5. Inclua marcações de tela entre colchetes ao longo do texto: [B-ROLL: ...] e [ARTE/CARD: ...].
+6. Responda EXCLUSIVAMENTE em JSON válido, seguindo exatamente esta estrutura:
 {{
   "categoria": "Mercado | Bastidores | Jogos | Elenco | Lesão",
   "titulos_sugeridos": ["opção 1", "opção 2", "opção 3"],
-  "texto_thumbnail": "TEXTO CURTO (2 a 4 palavras)",
-  "gancho": "Frase de abertura de 0 a 15 segundos com alto poder de retenção + [B-ROLL: ...]",
-  "roteiro_completo": "Roteiro estruturado completo pronto para leitura/locução, dividido em blocos curtos, com todas as marcações [B-ROLL: ...] e [ARTE/CARD: ...] nos momentos certos.",
-  "b_roll_lista": ["sugestão de imagem/vídeo 1", "sugestão 2", "sugestão 3"],
-  "pergunta_comentarios": "Pergunta direta e polêmica (saudável) para gerar comentários da torcida no final do vídeo.",
-  "tempo_estimado": "Ex: 1 min 30s"
+  "texto_thumbnail": "TEXTO CURTO E FORTE (2 a 4 palavras)",
+  "gancho": "Abertura forte de 0 a 15 segundos + [B-ROLL: ...]",
+  "roteiro_completo": "Roteiro completo de 250 a 340 palavras de locução (dividido em parágrafos curtos), com marcações [B-ROLL: ...] e [ARTE/CARD: ...].",
+  "b_roll_lista": ["sugestão de imagem/vídeo 1", "sugestão 2", "sugestão 3", "sugestão 4"],
+  "pergunta_comentarios": "Pergunta direta para gerar debate nos comentários.",
+  "tempo_estimado": "1 min 45s"
 }}
 """
 
@@ -155,7 +194,7 @@ REGRAS OBRIGATÓRIAS:
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            temperature=0.6,
+            temperature=0.65,
         ),
     )
 
@@ -186,12 +225,15 @@ def main():
         if processadas >= MAX_NOTICIAS_POR_EXECUCAO:
             break
 
-        print(f"Gerando roteiro para: {noticia['titulo_original']}")
+        print(f"Buscando matéria completa: {noticia['titulo_original']}")
+        texto_completo = extrair_texto_materia(noticia["link"])
+        print(f" -> {len(texto_completo)} caracteres extraídos.")
+
         try:
-            roteiro = gerar_roteiro_gemini(client, noticia)
+            roteiro = gerar_roteiro_gemini(client, noticia, texto_completo)
 
             registro = {
-                "id": f"av-{int(time.time())}-{processadas}",
+                "id": f"lv-{int(time.time())}-{processadas}",
                 "coletado_em": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                 "titulo_original": noticia["titulo_original"],
                 "fonte": noticia["fonte"],
@@ -199,17 +241,17 @@ def main():
                 "chave_titulo": noticia["chave_titulo"],
                 "categoria": roteiro.get("categoria", "Bastidores"),
                 "titulos_sugeridos": roteiro.get("titulos_sugeridos", [noticia["titulo_original"]]),
-                "texto_thumbnail": roteiro.get("texto_thumbnail", "ALERTA VERDE"),
+                "texto_thumbnail": roteiro.get("texto_thumbnail", "LINHA VERDE FC"),
                 "gancho": roteiro.get("gancho", ""),
                 "roteiro_completo": roteiro.get("roteiro_completo", ""),
                 "b_roll_lista": roteiro.get("b_roll_lista", []),
                 "pergunta_comentarios": roteiro.get("pergunta_comentarios", ""),
-                "tempo_estimado": roteiro.get("tempo_estimado", "1 min 30s"),
+                "tempo_estimado": roteiro.get("tempo_estimado", "1 min 45s"),
             }
 
             historico.insert(0, registro)
             processadas += 1
-            time.sleep(2)  # Pausa leve para respeitar rate limit gratuito
+            time.sleep(2)
         except Exception as e:
             print(f"[ERRO] Falha ao processar '{noticia['titulo_original']}': {e}")
 
