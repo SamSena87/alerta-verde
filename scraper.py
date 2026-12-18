@@ -156,8 +156,8 @@ def gerar_roteiro_gemini(client: genai.Client, noticia: dict, texto_completo: st
 
     prompt = f"""
 Você é um roteirista sênior de YouTube especializado em notícias do Palmeiras para o canal "Linha Verde FC".
-Sua tarefa é transformar a matéria abaixo em um roteiro ORIGINAL, completo e envolvente de **1 minuto e 30 segundos a 2 minutos** de narração (cerca de **250 a 340 palavras** de fala efetiva, sem contar as marcações de edição).
-
+Sua tarefa é transformar a matéria abaixo em um roteiro ORIGINAL, completo e envolvente de **1 minuto e 30 segundos a 2 minutos** de narração.
+O campo "roteiro_completo" DEVE ter **NO MÍNIMO 260 palavras** e no máximo 360 palavras de fala efetiva (sem contar as marcações [B-ROLL: ...] e [ARTE/CARD: ...]). Desenvolva bem o contexto, os detalhes e a análise para o torcedor.
 DADOS DA MATÉRIA:
 - Título: {noticia['titulo_original']}
 - Fonte: {noticia['fonte']}
@@ -261,3 +261,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+    texto_completo = extrair_texto_materia(noticia["link"])
+print(f" -> {len(texto_completo)} caracteres extraídos.")
+if len(texto_completo) < 400:
+    print(" -> Pulando: pouco conteúdo extraído da matéria.")
+    continue
+
