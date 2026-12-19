@@ -2,8 +2,8 @@ name: Atualizar Roteiros Linha Verde FC
 
 on:
   schedule:
-    # Roda a cada 6 horas (00:00, 06:00, 12:00, 18:00 UTC)
-    - cron: '0 */6 * * *'
+    # Roda a cada 4 horas (00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */4 * * *'
   workflow_dispatch: # Permite rodar manualmente pela aba Actions
 
 permissions:
