@@ -1,5 +1,30 @@
 [
   {
+    "id": "lv-1798368567-0",
+    "coletado_em": "2026-12-27 10:49 UTC",
+    "titulo_original": "Abel pede expectativa baixa para Paulistão, mas histórico do Palmeiras mostra força e regularidade no estadual",
+    "fonte": "Nosso Palestra",
+    "link": "https://nossopalestra.com.br/noticias/abel-pede-expectativa-baixa-para-paulistao-mas-historico-do-palmeiras-mostra-forca-e-regularidade-no-estadual/",
+    "chave_titulo": "abel pede expectativa baixa para paulistão mas histórico",
+    "categoria": "Elenco",
+    "titulos_sugeridos": [
+      "Abel pede calma, mas o Palmeiras vai brigar por tudo!",
+      "A maratona histórica que o Verdão pode viver em 2027!",
+      "Cuidado com o discurso de Abel! O Palmeiras não para!"
+    ],
+    "texto_thumbnail": "LINHA VERDE FC",
+    "gancho": "Fala, torcida palmeirense! O Abel Ferreira mandou baixar a bola para o Paulistão, mas será que o Verdão vai entrar em campo só para passear? A resposta vai te surpreender! [B-ROLL: Abel Ferreira gesticulando à beira do campo, com expressão séria]",
+    "roteiro_completo": "[B-ROLL: Jogadores do Palmeiras comemorando um gol ou título recente]\n\nFala, torcida palmeirense do Linha Verde FC! Antes mesmo da bola rolar para o Campeonato Paulista de 2027, o técnico Abel Ferreira já adotou um discurso bem cauteloso nos bastidores. A preocupação do comandante português é totalmente válida: o calendário do futebol brasileiro está cada vez mais apertado, e a prioridade absoluta da comissão técnica é gerenciar o desgaste físico do nosso elenco ao longo de toda a temporada.\n\n[ARTE/CARD: Linha do tempo de novembro de 2026 a março de 2027 com os cinco torneios]\n\nAcontece que, por mais que o professor peça calma e expectativa baixa, o retrospecto recente do nosso Verdão fala por si só. A consistência da equipe em torneios estaduais é impressionante. Antes mesmo da era Abel, o clube já era protagonista absoluto, e essa mentalidade competitiva só aumentou nos últimos anos, colocando o Palmeiras sempre brigando forte pelas taças.\n\n[B-ROLL: Abel Ferreira orientando o time em treino na Academia de Futebol]\n\nSe o time confirmar o favoritismo e chegar a mais uma decisão em março, o Palmeiras vai alcançar uma marca histórica absolutamente absurda: serão cinco meses seguidos disputando finais e títulos importantes de forma consecutiva! Pensa nessa maratona pesada que atravessa o final de 2026 e o início de 2027.\n\n[ARTE/CARD: Lista dos cinco meses: Libertadores, Copa do Brasil, Supercopa, Recopa e Paulistão]\n\nTudo começou em novembro de 2026, com a conquista gigantesca do tetracampeonato da Libertadores em cima do Estudiantes, vencido por um a zero. Logo depois, em dezembro, tivemos a grande decisão da Copa do Brasil contra o Grêmio. Já nas primeiras semanas de 2027, a agenda colocou no nosso caminho a Supercopa do Brasil em janeiro e a Recopa Sul-Americana em fevereiro.\n\n[B-ROLL: Jogadores do Palmeiras levantando taça e comemorando com a torcida]\n\nPortanto, torcedor, mesmo que a estratégia da diretoria e da comissão técnica seja evitar o esgotamento físico do grupo com um rodízio inteligente, o DNA desse time é vencedor. O Estadual nunca é tratado apenas como mero laboratório de pré-temporada. O objetivo interno é sempre levantar o caneco.\n\n[B-ROLL: Torcida do Palmeiras cantando nas arquibancadas do Allianz Parque]",
+    "b_roll_lista": [
+      "Abel Ferreira gesticulando e orientando o time",
+      "Jogadores do Palmeiras comemorando gol",
+      "Torcida do Palmeiras fazendo festa no Allianz Parque",
+      "Imagens de treinos na Academia de Futebol"
+    ],
+    "pergunta_comentarios": "Você acredita que o Palmeiras deve poupar titulares no Paulistão para focar nas outras taças, ou tem que entrar com força máxima em todas as competições?",
+    "tempo_estimado": "1 min 50s"
+  },
+  {
     "id": "lv-1798304882-1",
     "coletado_em": "2026-12-26 17:08 UTC",
     "titulo_original": "Abel Ferreira está a 60 jogos de alcançar Felipão no ranking de técnicos que mais comandaram o Palmeiras; marca pode ficar para 2028",
@@ -973,31 +998,6 @@
       "Jogadores do Palmeiras treinando forte na Academia de Futebol"
     ],
     "pergunta_comentarios": "Você aprova a contratação do volante Hércules para o meio-campo do Palmeiras ou preferia ver outro jogador nessa posição?",
-    "tempo_estimado": "1 min 45s"
-  },
-  {
-    "id": "lv-1797673511-0",
-    "coletado_em": "2026-12-19 09:45 UTC",
-    "titulo_original": "Palmeiras anuncia renovação de três Crias da Academia; veja detalhes",
-    "fonte": "Nosso Palestra",
-    "link": "https://nossopalestra.com.br/noticias/palmeiras-anuncia-renovacao-de-tres-crias-da-academia-veja-detalhes/",
-    "chave_titulo": "palmeiras anuncia renovação três crias academia veja detalhes",
-    "categoria": "Elenco",
-    "titulos_sugeridos": [
-      "PALMEIRAS RENOVA COM TRÊS JOVENS DA BASE ATÉ 2031!",
-      "FUTURO GARANTIDO: VERDÃO SEGURA JOIAS DA ACADEMIA",
-      "OLHO NELAS: PALMEIRAS ESTENDE CONTRATOS DE CRIAS DA BASE"
-    ],
-    "texto_thumbnail": "RENOVAÇÃO NA BASE",
-    "gancho": "Fala, torcida palmeirense! O Maior Campeão do Brasil acabou de garantir o futuro de três grandes promessas da nossa base! Quer saber quem são as Crias da Academia que assinaram novos contratos de longo prazo com o Verdão? Vem comigo que eu te conto todos os detalhes! [B-ROLL: Torcida comemorando no estádio e imagens gerais da Academia de Futebol]",
-    "roteiro_completo": "Salve, torcida alviverde! O planejamento da diretoria palmeirense para as próximas temporadas continua a todo vapor nos bastidores. A bola da vez foi a valorização e a proteção de patrimônio de três grandes talentos formados diretamente nas categorias de base do clube. [B-ROLL: Jogadores treinando na Academia de Futebol]\n\nO pacotão de renovações anunciado oficialmente nesta sexta-feira contempla o goleiro Kauan Lima, o volante Larson e o atacante Heittor. A movimentação estratégica demonstra claramente a seriedade com que o departamento de futebol gerencia seus ativos mais promissores. [ARTE/CARD: Nomes dos três jogadores com seus respectivos anos de contrato]\n\nVamos aos detalhes contratuais que vão deixar você, torcedor, muito otimista. O jovem goleiro Kauan Lima, com apenas dezenove anos, estendeu seu vínculo até o final de outubro de 2029. Titular absoluto da equipe sub-20 e com passagens frequentes pelas convocações da Seleção Brasileira da categoria, ele é monitorado de perto pela comissão técnica. O arqueiro chegou ao clube em dois mil e vinte e um e tem um potencial gigantesco de evolução. [B-ROLL: Defesas do goleiro Kauan Lima nas categorias de base]\n\nJá para o meio-campo e o ataque, a blindagem foi ainda mais longe. O volante Larson e o atacante Heittor assinaram novos acordos válidos até o encerramento de dois mil e trinta e um. Larson tem vinte e uma anos, veio originalmente do Goiás, destacou-se no sub-20 e já está totalmente integrado ao grupo profissional comandado pelo técnico Abel Ferreira, tendo recebido um vínculo estendido desde o início de dois mil e vinte e seis. [B-ROLL: Jogador Larson em ação com a camisa do Palmeiras]\n\nPor sua vez, o atacante Heittor, também de dezenove anos, teve oportunidades valiosas na equipe principal durante a última temporada. O garoto pisou nos gramados para defender o manto palmeirense em partidas do Campeonato Brasileiro, da Copa do Brasil e da prestigiada Copa Libertadores da América. [ARTE/CARD: Heittor em ação pelo profissional]\n\nTudo isso faz parte de um plano muito claro desenhado pela diretoria e comissão técnica. A expectativa nos bastidores é de que o Palmeiras utilize um time predominantemente alternativo e jovem logo nas primeiras rodadas do Campeonato Paulista. [B-ROLL: Abel Ferreira orientando atletas no CT]\n\nVale lembrar que o grupo de apoio ao profissional tem sua reapresentação oficial agendada para o dia vinte e oito de dezembro, enquanto os principais nomes do plantel principal só retornam aos trabalhos no dia seis de janeiro. É a base mostrando que tem espaço de verdade no Maior do Brasil!",
-    "b_roll_lista": [
-      "Imagens da Academia de Futebol do Palmeiras",
-      "Melhores momentos dos jogos da base",
-      "Goleiro Kauan Lima fazendo defesas",
-      "Atacante Heittor comemorando gol"
-    ],
-    "pergunta_comentarios": "Qual dessas três Crias da Academia você tem mais expectativa de ver brilhando no time titular do Abel Ferreira na próxima temporada?",
     "tempo_estimado": "1 min 45s"
   }
 ]
