@@ -40,7 +40,7 @@
     header {
       background: linear-gradient(180deg, #0d2417 0%, var(--bg) 100%);
       border-bottom: 1px solid var(--border);
-      padding: 24px 20px;
+      padding: 20px 20px 0;
     }
 
     .container {
@@ -54,6 +54,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      padding-bottom: 18px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .brand {
@@ -62,12 +69,11 @@
       gap: 12px;
     }
 
-    .brand-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--green-light);
-      box-shadow: 0 0 12px rgba(46, 230, 138, 0.6);
+    .brand img {
+      height: 46px;
+      width: auto;
+      border-radius: 8px;
+      object-fit: contain;
     }
 
     h1 {
@@ -99,6 +105,45 @@
       color: var(--text);
     }
 
+    /* ABAS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      padding: 10px 18px;
+      border-radius: 10px 10px 0 0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--green-light);
+      border-color: var(--border);
+      margin-bottom: -1px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -107,6 +152,7 @@
     }
 
     input[type="search"],
+    input[type="text"],
     select {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -118,12 +164,13 @@
       outline: none;
     }
 
-    input[type="search"] {
+    input[type="search"],
+    input[type="text"] {
       flex: 1;
       min-width: 240px;
     }
 
-    input[type="search"]:focus,
+    input:focus,
     select:focus {
       border-color: var(--green);
     }
@@ -131,6 +178,13 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+      padding-bottom: 48px;
+    }
+
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 18px;
       padding-bottom: 48px;
     }
@@ -205,6 +259,7 @@
     .card-actions {
       margin-top: auto;
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       padding-top: 8px;
     }
@@ -220,6 +275,9 @@
       transition: background 0.15s ease;
       text-decoration: none;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-primary {
@@ -240,6 +298,81 @@
 
     .btn-secondary:hover {
       border-color: var(--green-light);
+    }
+
+    /* CARDS DE IMAGEM */
+    .img-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .img-thumb-wrap {
+      width: 100%;
+      height: 185px;
+      background: #07100a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .img-info {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .img-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .img-credit {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 8px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .info-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green-light);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #d6e4dc;
+      margin-bottom: 18px;
     }
 
     /* MODAL */
@@ -369,47 +502,75 @@
 </head>
 <body>
   <header>
-    <div class="container top-bar">
-      <div>
-      <div class="brand">
-  <img
-    src="lvfc.png"
-    alt="Logo Linha Verde FC"
-    style="height: 48px; width: auto; border-radius: 8px; background: #ffffff; padding: 3px; object-fit: contain;"
-  />
-  <h1>Linha Verde FC</h1>
-</div>
+    <div class="container">
+      <div class="top-bar">
+        <div class="brand-group">
+          <div class="brand">
+            <img src="lvfc.png" alt="Logo Linha Verde FC" />
+            <h1>Linha Verde FC</h1>
+          </div>
+          <p class="subtitle">Central automatizada de notícias, roteiros e imagens do Palmeiras para YouTube</p>
         </div>
-        <p class="subtitle">Central automatizada de notícias e roteiros do Palmeiras para YouTube</p>
+        <div class="stats">
+          <div class="stat-pill">Total: <strong id="statTotal">0</strong></div>
+          <div class="stat-pill">Gravados: <strong id="statGravados">0</strong></div>
+        </div>
       </div>
-      <div class="stats">
-        <div class="stat-pill">Total: <strong id="statTotal">0</strong></div>
-        <div class="stat-pill">Gravados: <strong id="statGravados">0</strong></div>
-      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="roteiros">Roteiros</button>
+        <button class="tab-btn" data-tab="imagens">Pesquisar Imagens</button>
+      </nav>
     </div>
   </header>
 
   <main class="container">
-    <div class="controls">
-      <input type="search" id="busca" placeholder="Buscar por jogador, assunto ou fonte..." />
-      <select id="filtroCategoria">
-        <option value="">Todas as categorias</option>
-        <option value="Mercado">Mercado</option>
-        <option value="Bastidores">Bastidores</option>
-        <option value="Jogos">Jogos</option>
-        <option value="Elenco">Elenco</option>
-        <option value="Lesão">Lesão</option>
-      </select>
-      <select id="filtroStatus">
-        <option value="">Todos os status</option>
-        <option value="pendente">Pendentes</option>
-        <option value="gravado">Gravados</option>
-      </select>
-    </div>
+    <!-- ABA 1: ROTEIROS -->
+    <section id="tab-roteiros" class="tab-panel active">
+      <div class="controls">
+        <input type="search" id="busca" placeholder="Buscar por jogador, assunto ou fonte..." />
+        <select id="filtroCategoria">
+          <option value="">Todas as categorias</option>
+          <option value="Mercado">Mercado</option>
+          <option value="Bastidores">Bastidores</option>
+          <option value="Jogos">Jogos</option>
+          <option value="Elenco">Elenco</option>
+          <option value="Lesão">Lesão</option>
+        </select>
+        <select id="filtroStatus">
+          <option value="">Todos os status</option>
+          <option value="pendente">Pendentes</option>
+          <option value="gravado">Gravados</option>
+        </select>
+      </div>
 
-    <div class="grid" id="grid">
-      <div class="empty-state">Carregando roteiros...</div>
-    </div>
+      <div class="grid" id="grid">
+        <div class="empty-state">Carregando roteiros...</div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PESQUISAR IMAGENS -->
+    <section id="tab-imagens" class="tab-panel">
+      <form class="controls" id="formBuscaImg">
+        <input type="text" id="inputBuscaImg" placeholder="Ex: Raphael Veiga Palmeiras, Abel Ferreira, Allianz Parque..." />
+        <button type="submit" class="btn-primary" style="flex: 0 0 auto; padding: 10px 22px;">Buscar na Wikimedia</button>
+      </form>
+
+      <div class="info-banner">
+        As imagens abaixo vêm da <strong>Wikimedia Commons</strong> (licença aberta/Creative Commons). Clique em <strong>Copiar Crédito</strong> e cole na descrição do YouTube para dar os devidos créditos ao autor.
+      </div>
+
+      <div class="quick-links">
+        <span>Não achou o atleta (ex: base ou lance recente)? Buscar em:</span>
+        <button type="button" class="btn-secondary" id="btnGoogleImg">Google Imagens</button>
+        <button type="button" class="btn-secondary" id="btnPexels">Pexels (futebol genérico)</button>
+        <button type="button" class="btn-secondary" id="btnUnsplash">Unsplash (futebol genérico)</button>
+      </div>
+
+      <div class="img-grid" id="imgGrid">
+        <div class="empty-state">Digite o nome do atleta, técnico ou estádio acima para buscar fotos livres de direitos autorais.</div>
+      </div>
+    </section>
   </main>
 
   <!-- MODAL DE ROTEIRO -->
@@ -443,9 +604,27 @@
         <p id="mPergunta" style="font-size:0.94rem;"></p>
       </div>
 
+      <div>
+        <div class="section-label">Descrição para YouTube (SEO)</div>
+        <div class="script-box" id="mDescricao" style="font-size:0.88rem; line-height:1.5;"></div>
+      </div>
+
+      <div>
+        <div class="section-label">Hashtags</div>
+        <p id="mHashtags" style="font-size:0.88rem; color: var(--green-light);"></p>
+      </div>
+
+      <div>
+        <div class="section-label">Tags (separadas por vírgula)</div>
+        <p id="mTags" style="font-size:0.84rem; color: var(--muted);"></p>
+      </div>
+
       <div class="card-actions">
         <button class="btn-primary" id="btnCopiarModal">Copiar Roteiro Completo</button>
-        <button class="btn-secondary" id="btnCopiarLocucao">Copiar só Locução (sem B-roll)</button>
+        <button class="btn-secondary" id="btnCopiarLocucao">Copiar só Locução</button>
+        <button class="btn-secondary" id="btnCopiarDescricao">Copiar Descrição + Hashtags</button>
+        <button class="btn-secondary" id="btnCopiarTags">Copiar Tags</button>
+        <button class="btn-secondary" id="btnBuscarImgAtleta">Buscar Imagens</button>
         <a class="btn-secondary btn-link" id="mLink" target="_blank" rel="noopener">Fonte Original</a>
       </div>
     </div>
@@ -458,6 +637,21 @@
     let noticias = [];
     let itemAtual = null;
 
+    /* ===== NAVEGAÇÃO POR ABAS ===== */
+    function trocarAba(nome) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === nome);
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `tab-${nome}`);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => trocarAba(btn.dataset.tab));
+    });
+
+    /* ===== FUNÇÕES GERAIS ===== */
     function getGravados() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -492,17 +686,27 @@
         .replace(/\[ARTE\/CARD:[^\]]+\]/gi, (m) => `<span class="tag-arte">${m}</span>`);
     }
 
+    function limparHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html || '';
+      return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
     function copiarTexto(texto, msg) {
       navigator.clipboard.writeText(texto).then(() => mostrarToast(msg));
     }
 
+    /* ===== MODAL DE ROTEIROS ===== */
     function abrirModal(item) {
       itemAtual = item;
       document.getElementById('mCategoria').textContent = item.categoria || 'Bastidores';
       document.getElementById('mTituloOriginal').textContent = item.titulo_original;
-      document.getElementById('mMeta').textContent = `${item.fonte} • ${item.tempo_estimado || '1 min 30s'} • ${item.coletado_em}`;
-      document.getElementById('mThumb').textContent = item.texto_thumbnail || 'ALERTA VERDE';
+      document.getElementById('mMeta').textContent = `${item.fonte} • ${item.tempo_estimado || '1 min 45s'} • ${item.coletado_em}`;
+      document.getElementById('mThumb').textContent = item.texto_thumbnail || 'LINHA VERDE FC';
       document.getElementById('mPergunta').textContent = item.pergunta_comentarios || '';
+      document.getElementById('mDescricao').textContent = item.descricao_youtube || 'Rode o scraper novamente para gerar a descrição SEO deste card.';
+      document.getElementById('mHashtags').textContent = (item.hashtags || []).join(' ');
+      document.getElementById('mTags').textContent = item.tags_seo || '';
       document.getElementById('mLink').href = item.link;
 
       const ul = document.getElementById('mTitulos');
@@ -555,10 +759,10 @@
         card.innerHTML = `
           <div class="card-meta">
             <span class="badge">${item.categoria || 'Bastidores'}</span>
-            <span>${item.fonte} • ${item.tempo_estimado || '1 min 30s'}</span>
+            <span>${item.fonte} • ${item.tempo_estimado || '1 min 45s'}</span>
           </div>
           <h3 class="card-title">${item.titulos_sugeridos?.[0] || item.titulo_original}</h3>
-          <div class="thumb-box"><span>THUMB:</span> ${item.texto_thumbnail || 'ALERTA VERDE'}</div>
+          <div class="thumb-box"><span>THUMB:</span> ${item.texto_thumbnail || 'LINHA VERDE FC'}</div>
           <p class="card-hook">${(item.gancho || item.roteiro_completo || '').replace(/\[[^\]]+\]/g, '').trim()}</p>
           <div class="card-actions">
             <button class="btn-primary" data-open>Ver Roteiro</button>
@@ -599,6 +803,133 @@
       copiarTexto(limpo, 'Texto de locução copiado (sem B-roll)!');
     };
 
+    document.getElementById('btnCopiarDescricao').onclick = () => {
+      if (!itemAtual) return;
+      const hash = (itemAtual.hashtags || []).join(' ');
+      const texto = `${itemAtual.descricao_youtube || ''}\n\n${hash}`.trim();
+      copiarTexto(texto, 'Descrição e hashtags copiadas!');
+    };
+
+    document.getElementById('btnCopiarTags').onclick = () => {
+      if (!itemAtual) return;
+      copiarTexto(itemAtual.tags_seo || '', 'Tags copiadas!');
+    };
+
+    document.getElementById('btnBuscarImgAtleta').onclick = () => {
+      if (!itemAtual) return;
+      document.getElementById('modalBackdrop').classList.remove('open');
+      const termo = (itemAtual.titulo_original || '').split(',')[0].split(':')[0].trim();
+      document.getElementById('inputBuscaImg').value = termo;
+      trocarAba('imagens');
+      buscarWikimedia(termo);
+    };
+
+    /* ===== BUSCA DE IMAGENS (WIKIMEDIA COMMONS) ===== */
+    async function baixarImagem(url, nomeArquivo) {
+      try {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = nomeArquivo || 'imagem-palmeiras.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+        mostrarToast('Download iniciado!');
+      } catch {
+        window.open(url, '_blank', 'noopener');
+        mostrarToast('Imagem aberta em nova aba (clique direito > Salvar).');
+      }
+    }
+
+    async function buscarWikimedia(termo) {
+      const grid = document.getElementById('imgGrid');
+      const q = (termo || '').trim();
+      if (!q) return;
+
+      grid.innerHTML = '<div class="empty-state">Buscando fotos livres na Wikimedia Commons...</div>';
+
+      const endpoint =
+        `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
+        `&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=12` +
+        `&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=600&format=json&origin=*`;
+
+      try {
+        const resp = await fetch(endpoint);
+        const data = await resp.json();
+        const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        const imagens = pages.filter((p) => {
+          const info = p.imageinfo && p.imageinfo[0];
+          return info && info.mime && info.mime.startsWith('image/');
+        });
+
+        grid.innerHTML = '';
+
+        if (!imagens.length) {
+          grid.innerHTML =
+            '<div class="empty-state">Nenhuma foto encontrada na Wikimedia Commons para esse termo. Tente usar o botão <strong>Google Imagens</strong> acima.</div>';
+          return;
+        }
+
+        imagens.forEach((p) => {
+          const info = p.imageinfo[0];
+          const meta = info.extmetadata || {};
+          const tituloLimpo = p.title.replace(/^File:/i, '');
+          const autor = limparHtml(meta.Artist?.value) || 'Autor não informado';
+          const licenca = limparHtml(meta.LicenseShortName?.value) || 'Wikimedia Commons';
+          const paginaUrl = info.descriptionurl || info.url;
+          const creditoTexto = `Foto: ${autor} (${licenca}) — via Wikimedia Commons: ${paginaUrl}`;
+
+          const card = document.createElement('article');
+          card.className = 'img-card';
+          card.innerHTML = `
+            <div class="img-thumb-wrap">
+              <img src="${info.thumburl || info.url}" alt="${tituloLimpo}" loading="lazy" />
+            </div>
+            <div class="img-info">
+              <div class="img-title">${tituloLimpo}</div>
+              <div class="img-credit"><strong>Crédito:</strong> ${autor} • ${licenca}</div>
+              <div class="card-actions" style="padding-top:4px;">
+                <button class="btn-primary" data-dl>Baixar</button>
+                <button class="btn-secondary" data-cred>Copiar Crédito</button>
+                <a class="btn-secondary btn-link" href="${paginaUrl}" target="_blank" rel="noopener">Página</a>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-dl]').onclick = () => baixarImagem(info.url, tituloLimpo);
+          card.querySelector('[data-cred]').onclick = () => copiarTexto(creditoTexto, 'Crédito copiado para a descrição!');
+
+          grid.appendChild(card);
+        });
+      } catch {
+        grid.innerHTML = '<div class="empty-state">Erro ao consultar a Wikimedia Commons. Tente novamente em instantes.</div>';
+      }
+    }
+
+    document.getElementById('formBuscaImg').addEventListener('submit', (e) => {
+      e.preventDefault();
+      buscarWikimedia(document.getElementById('inputBuscaImg').value);
+    });
+
+    document.getElementById('btnGoogleImg').onclick = () => {
+      const q = document.getElementById('inputBuscaImg').value.trim() || 'Palmeiras';
+      window.open(`https://www.google.com/search?tbm=isch&tbs=isz:l&q=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    };
+
+    document.getElementById('btnPexels').onclick = () => {
+      const q = document.getElementById('inputBuscaImg').value.trim() || 'soccer player';
+      window.open(`https://www.pexels.com/pt-br/procurar/${encodeURIComponent(q)}/`, '_blank', 'noopener');
+    };
+
+    document.getElementById('btnUnsplash').onclick = () => {
+      const q = document.getElementById('inputBuscaImg').value.trim() || 'soccer';
+      window.open(`https://unsplash.com/pt-br/s/fotografias/${encodeURIComponent(q)}`, '_blank', 'noopener');
+    };
+
+    /* ===== INICIALIZAÇÃO ===== */
     async function init() {
       try {
         const resp = await fetch(`noticias.json?v=${Date.now()}`);
