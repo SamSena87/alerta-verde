@@ -551,6 +551,15 @@
 
     <!-- ABA 2: PESQUISAR IMAGENS -->
     <section id="tab-imagens" class="tab-panel">
+      <div style="margin: 22px 0 12px;">
+        <div class="section-label">Fotos extraídas das matérias (portais de notícias)</div>
+        <p class="subtitle">Imagens capturadas automaticamente dos sites das notícias coletadas. Clique em <strong>Copiar Crédito</strong> para dar crédito no vídeo/descrição.</p>
+      </div>
+      <div class="img-grid" id="imgNoticiasGrid" style="padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 20px;">
+        <div class="empty-state">As fotos das próximas notícias coletadas aparecerão aqui automaticamente.</div>
+      </div>
+
+      <div class="section-label" style="margin-bottom: 8px;">Buscar mais fotos livres (Wikimedia Commons)</div>
       <form class="controls" id="formBuscaImg">
         <input type="text" id="inputBuscaImg" placeholder="Ex: Raphael Veiga Palmeiras, Abel Ferreira, Allianz Parque..." />
         <button type="submit" class="btn-primary" style="flex: 0 0 auto; padding: 10px 22px;">Buscar na Wikimedia</button>
@@ -930,6 +939,52 @@
     };
 
     /* ===== INICIALIZAÇÃO ===== */
+    function renderImagensNoticias() {
+      const container = document.getElementById('imgNoticiasGrid');
+      if (!container) return;
+
+      const cards = [];
+      noticias.forEach((n) => {
+        (n.imagens_materia || []).forEach((url, idx) => {
+          cards.push({
+            url,
+            titulo: n.titulo_original,
+            fonte: n.fonte,
+            link: n.link,
+            idx: idx + 1,
+          });
+        });
+      });
+
+      if (!cards.length) {
+        container.innerHTML = '<div class="empty-state">Nenhuma imagem de matéria salva ainda. Rode o workflow no GitHub Actions após atualizar o scraper.py.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      cards.slice(0, 24).forEach((img) => {
+        const creditoTexto = `Imagem: ${img.fonte} (${img.link})`;
+        const card = document.createElement('article');
+        card.className = 'img-card';
+        card.innerHTML = `
+          <div class="img-thumb-wrap">
+            <img src="${img.url}" alt="${img.titulo}" loading="lazy" />
+          </div>
+          <div class="img-info">
+            <div class="img-title">${img.titulo}</div>
+            <div class="img-credit"><strong>Fonte:</strong> ${img.fonte} (foto ${img.idx})</div>
+            <div class="card-actions" style="padding-top:4px;">
+              <button class="btn-primary" data-dl>Baixar</button>
+              <button class="btn-secondary" data-cred>Copiar Crédito</button>
+              <a class="btn-secondary btn-link" href="${img.link}" target="_blank" rel="noopener">Matéria</a>
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-dl]').onclick = () => baixarImagem(img.url, `lvfc-${img.fonte.toLowerCase().replace(/\s+/g, '-')}-${img.idx}.jpg`);
+        card.querySelector('[data-cred]').onclick = () => copiarTexto(creditoTexto, 'Crédito da fonte copiado!');
+        container.appendChild(card);
+      });
+    }
     async function init() {
       try {
         const resp = await fetch(`noticias.json?v=${Date.now()}`);
@@ -939,6 +994,7 @@
         noticias = [];
       }
       render();
+      renderImagensNoticias();
     }
 
     init();
