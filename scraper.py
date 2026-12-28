@@ -3,6 +3,7 @@ import os
 import re
 import time
 from datetime import datetime, timezone
+from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 
 import requests
@@ -15,10 +16,9 @@ from google.genai import types
 # ==========================================
 DATA_FILE = "noticias.json"
 MAX_NOTICIAS_POR_EXECUCAO = 5
-MAX_HISTORICO = 40
+MAX_HISTORICO = 200
 MODELO_GEMINI = "gemini-3.5-flash-lite"
 
-# Feeds RSS diretos focados no Palmeiras (permitem leitura da matéria completa)
 RSS_FEEDS = [
     {
         "nome": "Nosso Palestra",
@@ -73,20 +73,55 @@ def salvar_historico(dados: list) -> None:
         json.dump(dados[:MAX_HISTORICO], f, ensure_ascii=False, indent=2)
 
 
-def extrair_texto_materia(url: str) -> str:
-    """Acessa a URL da matéria e extrai os parágrafos principais do artigo."""
+def extrair_conteudo_e_imagens(url: str) -> tuple[str, list]:
+    """Extrai o texto principal e as URLs de imagens (og:image + imagens do artigo)."""
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15, allow_redirects=True)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
 
+        imagens = []
+        vistos = set()
+
+        def adicionar_img(src: str):
+            if not src:
+                return
+            src = urljoin(resp.url, src.strip())
+            if not src.startswith("http"):
+                return
+            lower = src.lower()
+            # Ignora ícones, logos pequenos, pixels de rastreio e SVGs
+            bloqueios = ["logo", "icon", "avatar", "banner", "ads", "sprite", ".svg", "pixel", "emoji", "whatsapp"]
+            if any(b in lower for b in bloqueios):
+                return
+            if src not in vistos:
+                vistos.add(src)
+                imagens.append(src)
+
+        # 1. Imagem principal (og:image / twitter:image)
+        for meta_sel in [
+            {"property": "og:image"},
+            {"name": "twitter:image"},
+            {"property": "og:image:secure_url"},
+        ]:
+            tag = soup.find("meta", attrs=meta_sel)
+            if tag and tag.get("content"):
+                adicionar_img(tag["content"])
+
         # Remove elementos que não são conteúdo da notícia
         for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
             tag.decompose()
 
-        # Busca dentro de <article> ou <main> primeiro
         container = soup.find("article") or soup.find("main") or soup
 
+        # 2. Imagens dentro do corpo da matéria
+        for img in container.find_all("img"):
+            src = img.get("data-src") or img.get("data-lazy-src") or img.get("src")
+            adicionar_img(src)
+            if len(imagens) >= 5:
+                break
+
+        # 3. Parágrafos de texto
         paragrafos = []
         for p in container.find_all("p"):
             texto = p.get_text(" ", strip=True)
@@ -94,10 +129,10 @@ def extrair_texto_materia(url: str) -> str:
                 paragrafos.append(texto)
 
         conteudo = "\n\n".join(paragrafos)
-        return conteudo[:5000]
+        return conteudo[:5000], imagens[:5]
     except Exception as e:
         print(f"[AVISO] Não foi possível extrair matéria completa de {url}: {e}")
-        return ""
+        return "", []
 
 
 def buscar_rss() -> list:
@@ -120,7 +155,6 @@ def buscar_rss() -> list:
 
                 if not titulo or not link:
                     continue
-
                 if link in vistos_link:
                     continue
 
@@ -149,7 +183,7 @@ def gerar_roteiro_gemini(client: genai.Client, noticia: dict, texto_completo: st
     prompt = f"""
 Você é um roteirista sênior de YouTube especializado em notícias do Palmeiras para o canal "Linha Verde FC".
 Sua tarefa é transformar a matéria abaixo em um roteiro ORIGINAL, completo e envolvente de **1 minuto e 30 segundos a 2 minutos** de narração.
-O campo "roteiro_completo" DEVE ter **NO MÍNIMO 260 palavras** e no máximo 360 palavras de fala efetiva (sem contar as marcações [B-ROLL: ...] e [ARTE/CARD: ...]). Desenvolva bem o contexto, os detalhes e a análise para o torcedor.
+O campo "roteiro_completo" DEVE ter **NO MÍNIMO 260 palavras** e no máximo 360 palavras de fala efetiva (sem contar as marcações [B-ROLL: ...] e [ARTE/CARD: ...]).
 
 DADOS DA MATÉRIA:
 - Título: {noticia['titulo_original']}
@@ -161,15 +195,10 @@ DADOS DA MATÉRIA:
 
 REGRAS OBRIGATÓRIAS:
 1. NÃO copie frases da matéria original: reescreva 100% em linguagem falada, dinâmica e com ritmo de vídeo para YouTube.
-2. Aproveite TODOS os detalhes importantes presentes na matéria (nomes, números, contexto, próximos passos) para dar profundidade ao vídeo.
+2. Aproveite TODOS os detalhes importantes presentes na matéria (nomes, números, contexto, próximos passos).
 3. NÃO invente fatos, valores ou declarações que não estejam no texto acima.
-4. Estruture o roteiro em:
-   - Gancho forte (0–15s) que prende a atenção logo de cara.
-   - Desenvolvimento detalhado (explicando o fato e os desdobramentos).
-   - Análise / impacto para o Palmeiras (o que isso significa para o torcedor e para o elenco).
-   - Fechamento com pergunta de engajamento para os comentários.
-5. Inclua marcações de tela entre colchetes ao longo do texto: [B-ROLL: ...] e [ARTE/CARD: ...].
-6. Responda EXCLUSIVAMENTE em JSON válido, seguindo exatamente esta estrutura:
+4. Inclua marcações de tela entre colchetes ao longo do texto: [B-ROLL: ...] e [ARTE/CARD: ...].
+5. Responda EXCLUSIVAMENTE em JSON válido, seguindo exatamente esta estrutura:
 {{
   "categoria": "Mercado | Bastidores | Jogos | Elenco | Lesão",
   "titulos_sugeridos": ["opção 1", "opção 2", "opção 3"],
@@ -178,6 +207,9 @@ REGRAS OBRIGATÓRIAS:
   "roteiro_completo": "Roteiro completo de 260 a 360 palavras de locução (dividido em parágrafos curtos), com marcações [B-ROLL: ...] e [ARTE/CARD: ...].",
   "b_roll_lista": ["sugestão de imagem/vídeo 1", "sugestão 2", "sugestão 3", "sugestão 4"],
   "pergunta_comentarios": "Pergunta direta para gerar debate nos comentários.",
+  "descricao_youtube": "Descrição otimizada para SEO do YouTube (2 parágrafos curtos com palavras-chave naturais sobre o Palmeiras e o tema da notícia + chamada para se inscrever no Linha Verde FC).",
+  "hashtags": ["#Palmeiras", "#Verdao", "#LinhaVerdeFC", "#FutebolBrasileiro", "#NoticiasDoPalmeiras"],
+  "tags_seo": "palmeiras, noticias do palmeiras, verdao, linha verde fc, mercado da bola palmeiras",
   "tempo_estimado": "1 min 45s"
 }}
 """
@@ -218,9 +250,9 @@ def main():
         if processadas >= MAX_NOTICIAS_POR_EXECUCAO:
             break
 
-        print(f"Buscando matéria completa: {noticia['titulo_original']}")
-        texto_completo = extrair_texto_materia(noticia["link"])
-        print(f" -> {len(texto_completo)} caracteres extraídos.")
+        print(f"Buscando matéria e imagens: {noticia['titulo_original']}")
+        texto_completo, imagens_materia = extrair_conteudo_e_imagens(noticia["link"])
+        print(f" -> {len(texto_completo)} caracteres e {len(imagens_materia)} imagens extraídas.")
 
         if len(texto_completo) < 400:
             print(" -> Pulando: pouco conteúdo extraído da matéria.")
@@ -236,6 +268,7 @@ def main():
                 "fonte": noticia["fonte"],
                 "link": noticia["link"],
                 "chave_titulo": noticia["chave_titulo"],
+                "imagens_materia": imagens_materia,
                 "categoria": roteiro.get("categoria", "Bastidores"),
                 "titulos_sugeridos": roteiro.get("titulos_sugeridos", [noticia["titulo_original"]]),
                 "texto_thumbnail": roteiro.get("texto_thumbnail", "LINHA VERDE FC"),
@@ -243,6 +276,9 @@ def main():
                 "roteiro_completo": roteiro.get("roteiro_completo", ""),
                 "b_roll_lista": roteiro.get("b_roll_lista", []),
                 "pergunta_comentarios": roteiro.get("pergunta_comentarios", ""),
+                "descricao_youtube": roteiro.get("descricao_youtube", ""),
+                "hashtags": roteiro.get("hashtags", ["#Palmeiras", "#Verdao", "#LinhaVerdeFC"]),
+                "tags_seo": roteiro.get("tags_seo", "palmeiras, noticias do palmeiras, verdao, linha verde fc"),
                 "tempo_estimado": roteiro.get("tempo_estimado", "1 min 45s"),
             }
 
